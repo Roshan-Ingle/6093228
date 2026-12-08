@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="peach">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>NekoCalc — Cute Cat Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       THEME VARIABLES (3 Pastel Cat Palettes)
+    ========================================= */
+    :root,
+    [data-theme="peach"] {
+      --bg-gradient: linear-gradient(160deg, #fff1eb 0%, #ffdde1 100%);
+      --calc-body: #fffaf7;
+      --calc-border: #f8d5de;
+      --calc-shadow: 0 22px 45px rgba(217, 134, 155, 0.28), 0 8px 0 #f2c6d2;
+      --screen-bg: #fff3f6;
+      --screen-border: #f7d6df;
+      --text-main: #5a3e43;
+      --text-muted: #a68289;
+      --btn-num-bg: #ffffff;
+      --btn-num-shadow: #eed8de;
+      --btn-op-bg: #ffe2ea;
+      --btn-op-text: #d95b7a;
+      --btn-op-shadow: #f4c2d0;
+      --btn-fn-bg: #ffeedb;
+      --btn-fn-text: #c97a3d;
+      --btn-fn-shadow: #f0d3b5;
+      --btn-eq-bg: #ff85a2;
+      --btn-eq-text: #ffffff;
+      --btn-eq-shadow: #e0607f;
+      --cat-fur: #fff0e6;
+      --cat-fur-stroke: #7a585c;
+      --cat-ear-inner: #ffb7c5;
+      --cat-blush: #ff9eb5;
+      --cat-patch: #f9c79b;
+    }
+
+    [data-theme="matcha"] {
+      --bg-gradient: linear-gradient(160deg, #eef9f0 0%, #d4eedb 100%);
+      --calc-body: #fbfffc;
+      --calc-border: #c5e3cc;
+      --calc-shadow: 0 22px 45px rgba(102, 158, 118, 0.24), 0 8px 0 #b8dbbf;
+      --screen-bg: #f1faf3;
+      --screen-border: #cce5d2;
+      --text-main: #3b5241;
+      --text-muted: #7c9c84;
+      --btn-num-bg: #ffffff;
+      --btn-num-shadow: #d5e6d9;
+      --btn-op-bg: #dff4e4;
+      --btn-op-text: #3d8c57;
+      --btn-op-shadow: #bcdec4;
+      --btn-fn-bg: #fff5d6;
+      --btn-fn-text: #b88b2e;
+      --btn-fn-shadow: #e8dab0;
+      --btn-eq-bg: #6ec488;
+      --btn-eq-text: #ffffff;
+      --btn-eq-shadow: #4ea368;
+      --cat-fur: #ffffff;
+      --cat-fur-stroke: #496350;
+      --cat-ear-inner: #ffbac9;
+      --cat-blush: #ffadb9;
+      --cat-patch: #b5e0be;
+    }
+
+    [data-theme="lavender"] {
+      --bg-gradient: linear-gradient(160deg, #f3ecff 0%, #e1d4fa 100%);
+      --calc-body: #fcfaff;
+      --calc-border: #d9c8f5;
+      --calc-shadow: 0 22px 45px rgba(139, 110, 196, 0.26), 0 8px 0 #cbb6ee;
+      --screen-bg: #f5f0ff;
+      --screen-border: #dfd1f7;
+      --text-main: #4a3b63;
+      --text-muted: #9380b0;
+      --btn-num-bg: #ffffff;
+      --btn-num-shadow: #e1d6f2;
+      --btn-op-bg: #ebe0ff;
+      --btn-op-text: #7b52c7;
+      --btn-op-shadow: #d0bdf2;
+      --btn-fn-bg: #ffe6f2;
+      --btn-fn-text: #c75b91;
+      --btn-fn-shadow: #f0c5da;
+      --btn-eq-bg: #9f7aea;
+      --btn-eq-text: #ffffff;
+      --btn-eq-shadow: #7d56cc;
+      --cat-fur: #f8f5ff;
+      --cat-fur-stroke: #5b4b75;
+      --cat-ear-inner: #f7b7d7;
+      --cat-blush: #ffa8cc;
+      --cat-patch: #d4bff9;
+    }
+
+    /* =========================================
+       RESET & MOBILE LAYOUT
+    ========================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      overflow: hidden;
+      transition: background 0.4s ease;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top, 12px) 16px env(safe-area-inset-bottom, 16px);
+      position: relative;
+    }
+
+    /* Subtle floating paw pattern in background */
+    body::before {
+      content: "🐾";
+      position: fixed;
+      top: 6%;
+      left: 8%;
+      font-size: 2rem;
+      opacity: 0.12;
+      transform: rotate(-20deg);
+      pointer-events: none;
+    }
+    body::after {
+      content: "🐾";
+      position: fixed;
+      bottom: 6%;
+      right: 8%;
+      font-size: 2.2rem;
+      opacity: 0.12;
+      transform: rotate(25deg);
+      pointer-events: none;
+    }
+
+    /* =========================================
+       TOP CONTROLS (Themes & Sound)
+    ========================================= */
+    .top-bar {
+      width: 100%;
+      max-width: 370px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      z-index: 10;
+    }
+
+    .theme-pills {
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(8px);
+      padding: 6px 10px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .theme-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .theme-dot[data-set-theme="peach"] { background: #ff9eb5; }
+    .theme-dot[data-set-theme="matcha"] { background: #7dd196; }
+    .theme-dot[data-set-theme="lavender"] { background: #b191f2; }
+
+    .theme-dot.active {
+      transform: scale(1.2);
+      box-shadow: 0 0 0 2px var(--text-main);
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: transform 0.15s ease;
+    }
+    .sound-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* =========================================
+       CALCULATOR SHELL & PEEKING CAT
+    ========================================= */
+    .calc-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 370px;
+      padding-top: 52px; /* space for peeking cat */
+    }
+
+    /* Interactive SVG Cat */
+    .cat-companion {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 156px;
+      height: 82px;
+      z-index: 5;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cat-companion:active {
+      transform: translateX(-50%) scale(0.96, 0.92);
+    }
+
+    .cat-heart {
+      position: absolute;
+      top: -6px;
+      right: 12px;
+      font-size: 1.25rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px) scale(0.5);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .cat-heart.show {
+      opacity: 1;
+      transform: translateY(-10px) scale(1.15);
+    }
+
+    /* Blink animation */
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+    .cat-eyes-idle {
+      transform-origin: center 45px;
+      animation: blink 4.2s infinite;
+    }
+
+    .cat-eyes-happy,
+    .cat-eyes-error {
+      display: none;
+    }
+    .cat-companion.happy .cat-eyes-idle { display: none; }
+    .cat-companion.happy .cat-eyes-happy { display: block; }
+    .cat-companion.error .cat-eyes-idle { display: none; }
+    .cat-companion.error .cat-eyes-error { display: block; }
+
+    /* Main Calculator Body */
+    .calculator {
+      position: relative;
+      background: var(--calc-body);
+      border: 3px solid var(--calc-border);
+      border-radius: 34px;
+      padding: 24px 18px 20px;
+      box-shadow: var(--calc-shadow);
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* =========================================
+       DISPLAY SCREEN
+    ========================================= */
+    .screen {
+      background: var(--screen-bg);
+      border: 2.5px solid var(--screen-border);
+      border-radius: 22px;
+      padding: 16px 18px 14px;
+      margin-bottom: 18px;
+      min-height: 108px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.03);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .expression {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-height: 1.4em;
+      width: 100%;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .result {
+      font-size: 2.55rem;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--text-main);
+      width: 100%;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: font-size 0.15s ease;
+    }
+
+    /* =========================================
+       KEYPAD GRID
+    ========================================= */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 20px;
+      height: clamp(54px, 8.2dvh, 66px);
+      font-family: inherit;
+      font-size: 1.42rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      position: relative;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.25s ease;
+    }
+
+    /* Number Buttons */
+    .btn-num {
+      background: var(--btn-num-bg);
+      color: var(--text-main);
+      box-shadow: 0 5px 0 var(--btn-num-shadow);
+    }
+    .btn-num:active, .btn-num.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--btn-num-shadow);
+    }
+
+    /* Function Buttons (AC, Backspace, %) */
+    .btn-fn {
+      background: var(--btn-fn-bg);
+      color: var(--btn-fn-text);
+      font-size: 1.2rem;
+      box-shadow: 0 5px 0 var(--btn-fn-shadow);
+    }
+    .btn-fn:active, .btn-fn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--btn-fn-shadow);
+    }
+
+    /* Operator Buttons */
+    .btn-op {
+      background: var(--btn-op-bg);
+      color: var(--btn-op-text);
+      font-size: 1.65rem;
+      box-shadow: 0 5px 0 var(--btn-op-shadow);
+    }
+    .btn-op:active, .btn-op.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--btn-op-shadow);
+    }
+    .btn-op.active-op {
+      filter: brightness(0.95);
+      box-shadow: 0 2px 0 var(--btn-op-shadow), inset 0 0 0 2px var(--btn-op-text);
+      transform: translateY(3px);
+    }
+
+    /* Equals Paw Button */
+    .btn-eq {
+      background: var(--btn-eq-bg);
+      color: var(--btn-eq-text);
+      font-size: 1.6rem;
+      box-shadow: 0 5px 0 var(--btn-eq-shadow);
+      gap: 4px;
+    }
+    .btn-eq:active, .btn-eq.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--btn-eq-shadow);
+    }
+    .btn-eq .paw-mini {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    /* Footer Brand */
+    .brand-tag {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    /* Small screens adjustment */
+    @media (max-height: 670px) {
+      .calc-wrapper { padding-top: 44px; }
+      .cat-companion { width: 136px; height: 72px; }
+      .calculator { padding: 18px 14px 16px; border-radius: 28px; }
+      .screen { min-height: 88px; margin-bottom: 14px; padding: 12px 14px; }
+      .result { font-size: 2.15rem; }
+      .keypad { gap: 9px; }
+      .btn { border-radius: 16px; font-size: 1.28rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Controls -->
+  <div class="top-bar">
+    <div class="theme-pills" role="group" aria-label="Color themes">
+      <button class="theme-dot active" data-set-theme="peach" title="Peach Calico" aria-label="Peach Theme"></button>
+      <button class="theme-dot" data-set-theme="matcha" title="Matcha Kitty" aria-label="Matcha Theme"></button>
+      <button class="theme-dot" data-set-theme="lavender" title="Lavender Milk" aria-label="Lavender Theme"></button>
+    </div>
+
+    <button class="sound-btn" id="soundToggle" aria-label="Toggle sound effects">
+      <span id="soundIcon">🔊</span>
+      <span id="soundLabel">Sound</span>
+    </button>
+  </div>
+
+  <!-- Calculator + Interactive Cat -->
+  <main class="calc-wrapper">
+    <!-- Peeking SVG Cat -->
+    <div class="cat-companion" id="catCompanion" title="Pet the kitty!">
+      <span class="cat-heart" id="catHeart">💖</span>
+      <svg viewBox="0 0 180 96" width="100%" height="100%" aria-hidden="true">
+        <!-- Left Ear -->
+        <path d="M36 44 L28 10 Q27 4 33 7 L64 25 Z" fill="var(--cat-fur)" stroke="var(--cat-fur-stroke)" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M38 36 L34 16 L54 27 Z" fill="var(--cat-ear-inner)"/>
+        <!-- Right Ear -->
+        <path d="M144 44 L152 10 Q153 4 147 7 L116 25 Z" fill="var(--cat-fur)" stroke="var(--cat-fur-stroke)" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M142 36 L146 16 L126 27 Z" fill="var(--cat-ear-inner)"/>
+
+        <!-- Head -->
+        <path d="M32 76 C30 34, 54 20, 90 20 C126 20, 150 34, 148 76 Z" fill="var(--cat-fur)" stroke="var(--cat-fur-stroke)" stroke-width="4" stroke-linejoin="round"/>
+
+        <!-- Cute Forehead Patch -->
+        <path d="M74 21 Q90 19 106 21 Q98 35 90 32 Q82 35 74 21 Z" fill="var(--cat-patch)" opacity="0.85"/>
+
+        <!-- Whiskers -->
+        <g stroke="var(--cat-fur-stroke)" stroke-width="2.6" stroke-linecap="round" opacity="0.65">
+          <line x1="20" y1="50" x2="38" y2="53"/>
+          <line x1="18" y1="60" x2="37" y2="60"/>
+          <line x1="160" y1="50" x2="142" y2="53"/>
+          <line x1="162" y1="60" x2="143" y2="60"/>
+        </g>
+
+        <!-- Rosy Cheeks -->
+        <ellipse cx="54" cy="57" rx="8" ry="4.5" fill="var(--cat-blush)" opacity="0.65"/>
+        <ellipse cx="126" cy="57" rx="8" ry="4.5" fill="var(--cat-blush)" opacity="0.65"/>
+
+        <!-- Idle Eyes -->
+        <g class="cat-eyes-idle">
+          <circle cx="66" cy="47" r="5.2" fill="var(--cat-fur-stroke)"/>
+          <circle cx="64.2" cy="45" r="1.8" fill="#ffffff"/>
+          <circle cx="114" cy="47" r="5.2" fill="var(--cat-fur-stroke)"/>
+          <circle cx="112.2" cy="45" r="1.8" fill="#ffffff"/>
+        </g>
+
+        <!-- Happy Eyes (^ ^) -->
+        <g class="cat-eyes-happy" fill="none" stroke="var(--cat-fur-stroke)" stroke-width="3.6" stroke-linecap="round">
+          <path d="M58 49 Q66 40 74 49"/>
+          <path d="M106 49 Q114 40 122 49"/>
+        </g>
+
+        <!-- Error Eyes (> <) -->
+        <g class="cat-eyes-error" fill="none" stroke="var(--cat-fur-stroke)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M60 43 L70 48 L60 53"/>
+          <path d="M120 43 L110 48 L120 53"/>
+        </g>
+
+        <!-- Nose & Cute "w" Mouth -->
+        <polygon points="87,53 93,53 90,57" fill="#ff8fab"/>
+        <path d="M81 59 Q85.5 64 90 58 Q94.5 64 99 59" fill="none" stroke="var(--cat-fur-stroke)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Little Paws Resting on Calculator -->
+        <ellipse cx="48" cy="76" rx="14" ry="9" fill="var(--cat-fur)" stroke="var(--cat-fur-stroke)" stroke-width="3.6"/>
+        <line x1="44" y1="73" x2="44" y2="80" stroke="var(--cat-fur-stroke)" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="52" y1="73" x2="52" y2="80" stroke="var(--cat-fur-stroke)" stroke-width="2.2" stroke-linecap="round"/>
+
+        <ellipse cx="132" cy="76" rx="14" ry="9" fill="var(--cat-fur)" stroke="var(--cat-fur-stroke)" stroke-width="3.6"/>
+        <line x1="128" y1="73" x2="128" y2="80" stroke="var(--cat-fur-stroke)" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="136" y1="73" x2="136" y2="80" stroke="var(--cat-fur-stroke)" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Calculator Body -->
+    <section class="calculator" aria-label="Cat Calculator">
+      <div class="screen" aria-live="polite">
+        <div class="expression" id="expression"></div>
+        <div class="result" id="result">0</div>
+      </div>
+
+      <div class="keypad">
+        <!-- Row 1 -->
+        <button class="btn btn-fn" data-action="clear">AC</button>
+        <button class="btn btn-fn" data-action="backspace" aria-label="Backspace">⌫</button>
+        <button class="btn btn-fn" data-action="percent">%</button>
+        <button class="btn btn-op" data-operator="÷">÷</button>
+
+        <!-- Row 2 -->
+        <button class="btn btn-num" data-num="7">7</button>
+        <button class="btn btn-num" data-num="8">8</button>
+        <button class="btn btn-num" data-num="9">9</button>
+        <button class="btn btn-op" data-operator="×">×</button>
+
+        <!-- Row 3 -->
+        <button class="btn btn-num" data-num="4">4</button>
+        <button class="btn btn-num" data-num="5">5</button>
+        <button class="btn btn-num" data-num="6">6</button>
+        <button class="btn btn-op" data-operator="−">−</button>
+
+        <!-- Row 4 -->
+        <button class="btn btn-num" data-num="1">1</button>
+        <button class="btn btn-num" data-num="2">2</button>
+        <button class="btn btn-num" data-num="3">3</button>
+        <button class="btn btn-op" data-operator="+">+</button>
+
+        <!-- Row 5 -->
+        <button class="btn btn-fn" data-action="toggle-sign">±</button>
+        <button class="btn btn-num" data-num="0">0</button>
+        <button class="btn btn-num" data-num=".">.</button>
+        <button class="btn btn-eq" data-action="equals" aria-label="Equals">
+          <span>=</span>
+        </button>
+      </div>
+
+      <div class="brand-tag">🐾 NEKOCALC</div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // =========================================
+      // STATE & DOM REFERENCES
+      // =========================================
+      const resultEl = document.getElementById('result');
+      const expressionEl = document.getElementById('expression');
+      const catEl = document.getElementById('catCompanion');
+      const heartEl = document.getElementById('catHeart');
+      const opButtons = document.querySelectorAll('.btn-op');
+      const soundToggle = document.getElementById('soundToggle');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundLabel = document.getElementById('soundLabel');
+
+      let currentInput = '0';
+      let previousInput = null;
+      let currentOperator = null;
+      let shouldResetScreen = false;
+      let isError = false;
+      let soundEnabled = true;
+      let catMoodTimer = null;
+
+      // =========================================
+      // SOFT SYNTHESIZED SOUND EFFECTS (Web Audio)
+      // =========================================
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.06, type = 'sine', volume = 0.08, slideTo = null) {
+        if (!soundEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
+        }
+
+        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      }
+
+      function playClick() { playTone(520, 0.045, 'triangle', 0.06, 620); }
+      function playOpClick() { playTone(440, 0.055, 'sine', 0.07, 500); }
+      function playSuccess() {
+        playTone(587.33, 0.08, 'sine', 0.08);
+        setTimeout(() => playTone(880, 0.14, 'sine', 0.08), 75);
+      }
+      function playMeow() {
+        playTone(720, 0.16, 'sine', 0.08, 980);
+        setTimeout(() => playTone(960, 0.18, 'sine', 0.07, 680), 140);
+      }
+      function playError() {
+        playTone(260, 0.14, 'triangle', 0.08, 190);
+      }
+
+      // =========================================
+      // CAT REACTIONS
+      // =========================================
+      function setCatMood(mood, duration = 1200) {
+        clearTimeout(catMoodTimer);
+        catEl.classList.remove('happy', 'error');
+        heartEl.classList.remove('show');
+
+        if (mood === 'happy') {
+          catEl.classList.add('happy');
+          heartEl.classList.add('show');
+        } else if (mood === 'error') {
+          catEl.classList.add('error');
+        }
+
+        if (duration > 0) {
+          catMoodTimer = setTimeout(() => {
+            catEl.classList.remove('happy', 'error');
+            heartEl.classList.remove('show');
+          }, duration);
+        }
+      }
+
+      catEl.addEventListener('click', () => {
+        setCatMood('happy', 1100);
+        playMeow();
+      });
+
+      // =========================================
+      // CALCULATOR LOGIC & PRECISION
+      // =========================================
+      function formatDisplayNumber(valStr) {
+        if (valStr === 'Purr-or! 😿') return valStr;
+        if (valStr === '' || valStr === '-') return valStr || '0';
+
+        // Preserve trailing decimal or trailing zeros while typing
+        const hasDot = valStr.includes('.');
+        const parts = valStr.split('.');
+        const intPart = parts[0];
+        const decPart = parts[1];
+
+        const num = Number(valStr);
+        if (!Number.isFinite(num)) return 'Purr-or! 😿';
+
+        // Use scientific notation for very large/small numbers
+        if (Math.abs(num) >= 1e12 || (Math.abs(num) > 0 && Math.abs(num) < 1e-7 && !hasDot)) {
+          return num.toExponential(5).replace(/\.?0+e/, 'e');
+        }
+
+        const formattedInt = intPart === '-0'
+          ? '-0'
+          : Number(intPart).toLocaleString('en-US');
+
+        return hasDot ? `${formattedInt}.${decPart}` : formattedInt;
+      }
+
+      function updateDisplay() {
+        const displayStr = formatDisplayNumber(currentInput);
+        resultEl.textContent = displayStr;
+
+        // Dynamic font scaling so long numbers never overflow
+        const len = displayStr.length;
+        if (len > 12) {
+          resultEl.style.fontSize = '1.65rem';
+        } else if (len > 9) {
+          resultEl.style.fontSize = '2.05rem';
+        } else {
+          resultEl.style.fontSize = '2.55rem';
+        }
+
+        // Highlight active operator button
+        opButtons.forEach(btn => {
+          btn.classList.toggle('active-op', btn.dataset.operator === currentOperator && shouldResetScreen);
+        });
+      }
+
+      function compute(a, b, op) {
+        const numA = parseFloat(a);
+        const numB = parseFloat(b);
+        let res;
+
+        switch (op) {
+          case '+': res = numA + numB; break;
+          case '−': res = numA - numB; break;
+          case '×': res = numA * numB; break;
+          case '÷':
+            if (numB === 0) return null;
+            res = numA / numB;
+            break;
+          default: return numB;
+        }
+
+        if (!Number.isFinite(res)) return null;
+        // Fix JS floating-point precision artifacts (e.g. 0.1 + 0.2)
+        return parseFloat(res.toPrecision(12));
+      }
+
+      function handleNumber(digit) {
+        playClick();
+        if (isError) {
+          clearAll(false);
+        }
+
+        if (shouldResetScreen) {
+          currentInput = digit === '.' ? '0.' : digit;
+          shouldResetScreen = false;
+        } else {
+          if (digit === '.' && currentInput.includes('.')) return;
+          if (currentInput.replace('-', '').replace('.', '').length >= 12) return;
+
+          if (currentInput === '0' && digit !== '.') {
+            currentInput = digit;
+          } else if (currentInput === '-0' && digit !== '.') {
+            currentInput = '-' + digit;
+          } else {
+            currentInput += digit;
+          }
+        }
+        updateDisplay();
+      }
+
+      function handleOperator(op) {
+        playOpClick();
+        if (isError) return;
+
+        if (currentOperator && !shouldResetScreen) {
+          const result = compute(previousInput, currentInput, currentOperator);
+          if (result === null) {
+            triggerError();
+            return;
+          }
+          currentInput = String(result);
+          previousInput = currentInput;
+        } else {
+          previousInput = currentInput;
+        }
+
+        currentOperator = op;
+        shouldResetScreen = true;
+        expressionEl.textContent = `${formatDisplayNumber(previousInput)} ${op}`;
+        updateDisplay();
+      }
+
+      function handleEquals() {
+        if (isError || !currentOperator || previousInput === null) {
+          playClick();
+          return;
+        }
+
+        const secondOperand = currentInput;
+        const result = compute(previousInput, secondOperand, currentOperator);
+
+        if (result === null) {
+          triggerError();
+          return;
+        }
+
+        expressionEl.textContent = `${formatDisplayNumber(previousInput)} ${currentOperator} ${formatDisplayNumber(secondOperand)} =`;
+        currentInput = String(result);
+        previousInput = null;
+        currentOperator = null;
+        shouldResetScreen = true;
+
+        updateDisplay();
+        setCatMood('happy', 1300);
+        playSuccess();
+      }
+
+      function clearAll(withSound = true) {
+        if (withSound) playOpClick();
+        currentInput = '0';
+        previousInput = null;
+        currentOperator = null;
+        shouldResetScreen = false;
+        isError = false;
+        expressionEl.textContent = '';
+        setCatMood('idle', 0);
+        updateDisplay();
+      }
+
+      function handleBackspace() {
+        playClick();
+        if (isError) {
+          clearAll(false);
+          return;
+        }
+        if (shouldResetScreen) return;
+
+        if (currentInput.length <= 1 || (currentInput.length === 2 && currentInput.startsWith('-'))) {
+          currentInput = '0';
+        } else {
+          currentInput = currentInput.slice(0, -1);
+        }
+        updateDisplay();
+      }
+
+      function handlePercent() {
+        playOpClick();
+        if (isError) return;
+        const val = parseFloat(currentInput);
+        if (isNaN(val)) return;
+        currentInput = String(parseFloat((val / 100).toPrecision(12)));
+        updateDisplay();
+      }
+
+      function handleToggleSign() {
+        playClick();
+        if (isError || currentInput === '0') return;
+        currentInput = currentInput.startsWith('-')
+          ? currentInput.slice(1)
+          : '-' + currentInput;
+        updateDisplay();
+      }
+
+      function triggerError() {
+        isError = true;
+        currentInput = 'Purr-or! 😿';
+        previousInput = null;
+        currentOperator = null;
+        shouldResetScreen = true;
+        expressionEl.textContent = 'Cannot divide by 0';
+        updateDisplay();
+        setCatMood('error', 2000);
+        playError();
+      }
+
+      // =========================================
+      // BUTTON & KEYBOARD EVENT LISTENERS
+      // =========================================
+      document.querySelector('.keypad').addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn');
+        if (!btn) return;
+
+        if (btn.dataset.num !== undefined) {
+          handleNumber(btn.dataset.num);
+        } else if (btn.dataset.operator) {
+          handleOperator(btn.dataset.operator);
+        } else if (btn.dataset.action) {
+          switch (btn.dataset.action) {
+            case 'clear': clearAll(); break;
+            case 'backspace': handleBackspace(); break;
+            case 'percent': handlePercent(); break;
+            case 'toggle-sign': handleToggleSign(); break;
+            case 'equals': handleEquals(); break;
+          }
+        }
+      });
+
+      // Desktop keyboard support
+      window.addEventListener('keydown', (e) => {
+        if ((e.key >= '0' && e.key <= '9') || e.key === '.') {
+          handleNumber(e.key);
+        } else if (e.key === '+') {
+          handleOperator('+');
+        } else if (e.key === '-') {
+          handleOperator('−');
+        } else if (e.key === '*') {
+          handleOperator('×');
+        } else if (e.key === '/') {
+          e.preventDefault();
+          handleOperator('÷');
+        } else if (e.key === 'Enter' || e.key === '=') {
+          e.preventDefault();
+          handleEquals();
+        } else if (e.key === 'Backspace') {
+          handleBackspace();
+        } else if (e.key === 'Escape') {
+          clearAll();
+        } else if (e.key === '%') {
+          handlePercent();
+        }
+      });
+
+      // =========================================
+      // THEME SWITCHER & SOUND TOGGLE
+      // =========================================
+      const themeDots = document.querySelectorAll('.theme-dot');
+      themeDots.forEach(dot => {
+        dot.addEventListener('click', () => {
+          const theme = dot.dataset.setTheme;
+          document.documentElement.setAttribute('data-theme', theme);
+          themeDots.forEach(d => d.classList.remove('active'));
+          dot.classList.add('active');
+          playClick();
+        });
+      });
+
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+        soundLabel.textContent = soundEnabled ? 'Sound' : 'Muted';
+        if (soundEnabled) playClick();
+      });
+
+      // Initialize
+      updateDisplay();
+    })();
+  </script>
+</body>
+</html>
